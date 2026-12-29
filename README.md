@@ -1,2 +1,68 @@
-# hey_relay
-Home Assistant integration for the hey.relay.h100 smart circuit breaker / energy meter over the local miIO-MIoT protocol.
+# Hey Relay (hey.relay.h100)
+
+Home Assistant 自定义集成：通过局域网 miIO 协议（UDP 54321）直接控制 **微断云控智能控制器 `hey.relay.h100`**（米家生态，ESP32C3），不经过小米云端，也不需要小米账号。
+
+## 设备实测信息
+
+| 项 | 值 |
+| --- | --- |
+| 型号 | `hey.relay.h100` |
+| 固件 | 1.1.3（mcu 0022） |
+| 硬件 | ESP32C3 |
+| 局域网端口 | UDP 54321（miIO） |
+| 协议 | MIoT 属性读写（`get_properties` / `set_properties`），不支持旧式 `get_prop` |
+
+## 实体
+
+| 实体 | 类型 | MIoT 属性 | 说明 |
+| --- | --- | --- | --- |
+| 主开关 | `switch` | (2, 1) | 断路器通断，写 `true/false` |
+| 电压 | `sensor` | (3, 3) | V |
+| 电流 | `sensor` | (3, 2) | A，原始值 × 0.001 |
+| 功率 | `sensor` | (3, 6) | W |
+| 总电量 | `sensor` | (3, 1) | kWh，原始值 × 0.001 |
+| 漏电电流 | `sensor` | (3, 4) | mA |
+| 设备温度 | `sensor` | (2, 6) | ℃ |
+
+未暴露但设备支持的属性：上电默认状态 (2, 8)、过压阈值 (4, 1)、过流阈值 (4, 2)、漏电阈值 (4, 3)、电量清零 (4, 6)、刷新显示 (4, 7)。
+
+## 单位标定说明
+
+电压、功率按 spec 与实测自洽：
+
+- 实测 `(3,3)=234`、`(3,2)=11849`、`(3,6)=1682`，234 V × 11.849 A ≈ 2772 VA，对应 1682 W 时功率因数约 0.61，数据合理，因此电流按 0.001 A、功率按 1 W 处理。
+- 总电量 `(3,1)=611451`，按 0.001 kWh 显示为 611.45 kWh。若你的设备累计值应以 Wh 解释，可把 `const.py` 里 `SCALE_ENERGY` 改为 `1.0` 后重启。
+
+## 安装（手动）
+
+1. 把 `custom_components/hey_relay` 整个目录复制到 Home Assistant 配置目录：
+   `config/custom_components/hey_relay`
+2. 重启 Home Assistant。
+3. 设置 → 设备与服务 → 添加集成 → 搜索 **Hey Relay**。
+4. 填写名称、IP 地址、32 位 miIO token，保存。
+
+## 安装（HACS 自定义仓库）
+
+1. HACS → 集成 → 右上角菜单 → 自定义存储库。
+2. 添加本仓库地址，类别选择「集成」。
+3. 下载后重启 Home Assistant。
+
+## 添加多台设备
+
+每台断路器是独立的集成条目：
+
+1. 设置 → 设备与服务 → 添加集成 → 搜索 **Hey Relay**。
+2. 填第二台的 IP、token，保存。
+3. 重复即可添加更多。
+
+配置条目的唯一标识取自设备握手响应里的 `did`（该字段不在 `miIO.info` 返回中），不同设备可共存；填同一台设备会提示「已配置」并中止。
+
+## 注意
+
+- 这台设备控制的是真实电路的通断，写开关前请确认后端负载可以安全断电。
+- 设备上报的 `overvoltage` 为 `65535` 表示阈值未设置。
+- Wi-Fi 信号弱（实测 RSSI 约 −92 dBm）时握手会偶发超时，集成会按 30 秒周期重试；建议靠近 AP 或在路由器上固定 IP。
+
+## 许可证
+
+MIT

@@ -1,0 +1,22 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hey 智能断路器（hey.relay.h100）",
+        "description": "填写设备的局域网 IP 与 32 位 miIO token。本地直连，不经过小米云端。",
+        "data": {
+          "ip": "IP 地址",
+          "token": "Token",
+          "name": "名称"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "无法连接设备，请检查 IP 与 token",
+      "unknown": "未知错误，请查看日志"
+    },
+    "abort": {
+      "already_configured": "该设备已配置"
+    }
+  }
+}

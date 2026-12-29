@@ -1,0 +1,13 @@
+{
+  "domain": "hey_relay",
+  "name": "Hey Relay (hey.relay.h100)",
+  "codeowners": [
+    "@songjingcn"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/songjingcn/hey_relay",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/songjingcn/hey_relay/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
